@@ -1,0 +1,3 @@
+import {useState} from 'react'
+import {getSupabaseClient} from '../lib/supabaseClient'
+export function ContaPage(){const [error,setError]=useState('');return <section className="stack ai-settings"><p className="eyebrow">SUA CONTA</p><h1 className="page-title">Meu acesso</h1><p className="lede">Suas atividades são montadas com ilustrações e textos já cadastrados e conferidos.</p><p>Você não precisa conectar uma conta de IA. Os PDFs ficam guardados em Minhas atividades.</p><button className="choice" onClick={async()=>{const c=await getSupabaseClient();const r=await c?.auth.signOut();if(r?.error)setError('Não foi possível sair. Tente novamente.')}}>Sair da minha conta</button>{error?<p role="alert">{error}</p>:null}</section>}

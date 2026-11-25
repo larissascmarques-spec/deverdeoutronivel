@@ -36,7 +36,6 @@ export function MontarAtividadePage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [chargesAccepted, setChargesAccepted] = useState(false);
   const [demoOutcome, setOutcomeState] = useState<
     "completed" | "failed" | "needs_review"
   >("completed");
@@ -124,9 +123,9 @@ export function MontarAtividadePage() {
     const next: FieldErrors = {};
     if (!draft.year) next.year = "Escolha o ano escolar.";
     if (!draft.subjectId) next.subjectId = "Escolha a matéria.";
-    if (!draft.topicId && draft.topicQuery.trim().length < 3) {
+    if (!draft.topicId) {
       next.topic =
-        "Escolha um assunto da lista ou escreva o que a criança está estudando.";
+        "Escolha um dos assuntos disponíveis no banco.";
     }
     if (!draft.difficulty) next.difficulty = "Escolha a dificuldade.";
     return next;
@@ -136,7 +135,6 @@ export function MontarAtividadePage() {
     event.preventDefault();
     if (inFlight.current) return;
 
-    if (!isDemoMode() && !chargesAccepted) { setFormError("Confirme o uso da sua conta OpenAI para gerar."); return; }
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -158,10 +156,11 @@ export function MontarAtividadePage() {
       topicLabel: selectedTopic?.label ?? draft.topicQuery.trim(),
       difficulty: draft.difficulty as Difficulty,
       pageCount: draft.pageCount,
-      extraContext: draft.extraContext.trim() || null,
+      extraContext: null,
       visualReferenceVersion: VISUAL_REFERENCE_VERSION,
     };
 
+    if (!isDemoMode() && (selectedTopic?.availableByDifficulty?.[draft.difficulty as Difficulty] ?? 0) < draft.pageCount) { setFormError("Ainda não há folhas revisadas suficientes para essa seleção. Escolha menos folhas ou outro assunto."); return; }
     inFlight.current = true;
     setSubmitting(true);
     setFormError(null);
@@ -268,10 +267,10 @@ export function MontarAtividadePage() {
                 </p>
               ) : (
                 <p className="hint" id="assunto-ajuda">
-                  As sugestões são os assuntos já conferidos neste teste. Escreva outro assunto se ele não aparecer
-                  na lista.
+                  Escolha um dos assuntos com exercícios revisados no banco.
                 </p>
               )}
+              {topics.length === 0 && draft.year && draft.subjectId ? <p className="note">Nenhum exercício publicado para esta busca. O banco precisa receber imagens e textos revisados para liberar os assuntos.</p> : null}
               {topics.length > 0 ? (
                 <div
                   className="suggestions"
@@ -296,12 +295,6 @@ export function MontarAtividadePage() {
                     </button>
                   ))}
                 </div>
-              ) : null}
-              {draft.topicQuery.trim().length >= 3 && !draft.topicId ? (
-                <p className="hint">
-                  Vamos usar o assunto que você escreveu: “
-                  {draft.topicQuery.trim()}”.
-                </p>
               ) : null}
               {errors.topic ? (
                 <p className="field-error">{errors.topic}</p>
@@ -344,6 +337,7 @@ export function MontarAtividadePage() {
                     key={count}
                     type="button"
                     className="choice"
+                    disabled={!isDemoMode() && (selectedTopic?.availableByDifficulty?.[draft.difficulty as Difficulty] ?? 0) < count}
                     aria-pressed={draft.pageCount === count}
                     onClick={() => update("pageCount", count as PageCount)}
                   >
@@ -352,34 +346,9 @@ export function MontarAtividadePage() {
                 ))}
               </div>
               <p className="hint">
-                Cada folha é uma atividade completa. Ela pode ter várias
-                perguntas.
+                Cada folha combina uma ilustração e os exercícios cadastrados. {selectedTopic && draft.difficulty ? `${selectedTopic.availableByDifficulty?.[draft.difficulty] ?? 0} folhas disponíveis nesta dificuldade.` : ""}
               </p>
             </fieldset>
-
-            <details
-              className="details"
-              open={draft.extraOpen}
-              onToggle={(event) =>
-                update("extraOpen", (event.target as HTMLDetailsElement).open)
-              }
-            >
-              <summary>Quer explicar melhor o que ele está estudando?</summary>
-              <label className="field-label" htmlFor="contexto">
-                Observação opcional
-              </label>
-              <textarea
-                id="contexto"
-                className="textarea"
-                maxLength={280}
-                value={draft.extraContext}
-                onChange={(event) => update("extraContext", event.target.value)}
-                placeholder="Ex.: a professora pediu contas com reagrupamento."
-              />
-              <p className="hint counter">
-                {draft.extraContext.length}/280 caracteres
-              </p>
-            </details>
 
             {formError ? (
               <p className="alert" role="alert">
@@ -387,20 +356,19 @@ export function MontarAtividadePage() {
               </p>
             ) : null}
 
-            {!isDemoMode() ? <label className="ai-consent"><input type="checkbox" checked={chargesAccepted} onChange={e=>setChargesAccepted(e.target.checked)}/>Entendo que este pedido gera cobranças na minha conta OpenAI. Cada folha inclui criação, ilustração e revisão por IA, com até uma correção de texto e uma de imagem se necessário. A cobrança pode ocorrer mesmo se o material for reprovado.</label> : null}
-            <button className="primary" type="submit" disabled={submitting}>
+            <button className="primary" type="submit" disabled={submitting || (!isDemoMode() && !selectedTopic)}>
               {submitting
-                ? "Enviando pedido…"
+                ? "Montando pedido…"
                 : isDemoMode()
                   ? "Testar geração de atividade"
-                  : "Gerar minhas atividades"}{" "}
+                  : "Montar minhas atividades"}{" "}
               <Icon name="arrow" />
             </button>
 
             <p className="hint submit-note">
               {isDemoMode()
                 ? "Teste gratuito desta prévia. Nenhuma atividade será gerada."
-                : "PDFs separados da criança, gabarito e guia da mãe. Até 10 pedidos por dia durante o teste; esse limite não é um teto de gastos."}
+                : "O sistema combina ilustrações e textos revisados do banco e prepara os PDFs da criança, do gabarito e do guia da mãe."}
             </p>
 
             {isDemoMode() ? (

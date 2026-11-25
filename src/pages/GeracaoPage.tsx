@@ -74,7 +74,6 @@ export function GeracaoPage() {
 
   async function handleRetry() {
     if (!job || retrying) return;
-    if (!window.confirm("Tentar novamente pode gerar novas cobranças na sua conta OpenAI. Continuar?")) return;
     setRetrying(true);
     try {
       const next = await getServices().generation.retry(job.id);
@@ -165,7 +164,7 @@ export function GeracaoPage() {
         {job.status === "failed" ? (
           <div className="stack">
             <p className="alert">
-              {job.errorMessage ?? "Não foi possível gerar esta atividade."}
+              {job.errorMessage ?? "Não foi possível montar esta atividade."}
             </p>
             <button
               className="primary"
@@ -189,8 +188,7 @@ export function GeracaoPage() {
           <div className="stack">
             <p className="note">
               O material ainda precisa de conferência. Os arquivos ficam
-              disponíveis depois dessa etapa. Nada é considerado pronto só
-              porque foi gerado.
+              disponíveis depois dessa etapa. Somente exercícios revisados são liberados.
             </p>
             <Link
               className="primary"

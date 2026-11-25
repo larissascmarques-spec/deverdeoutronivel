@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { bankCall } from "../../services/bank";
 import { Icon } from "../ui/Icon";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { getAppMode, isSupabaseConfigured } from "../../config/env";
@@ -6,6 +7,8 @@ import { DemoBanner } from "./DemoBanner";
 
 export function AppShell() {
   const mode = getAppMode();
+  const [isEditor,setEditor]=useState(false);
+  useEffect(()=>{void bankCall<{isEditor:boolean}>({action:"catalog"}).then(x=>setEditor(x.isEditor)).catch(()=>{})},[]);
   const configured = isSupabaseConfigured();
   const location = useLocation();
   const main = useRef<HTMLElement>(null);
@@ -53,7 +56,7 @@ export function AppShell() {
               <span>Um jeito mais leve de estudar em casa.</span>
             </div>
           </NavLink>
-          <NavLink className="school-tag" to="/minha-ia">Minha IA</NavLink>
+          <div className="bank-menu">{isEditor?<NavLink className="school-tag" to="/banco">Banco de exercícios</NavLink>:null}<NavLink className="school-tag" to="/conta">Meu acesso</NavLink></div>
         </div>
       </header>
 

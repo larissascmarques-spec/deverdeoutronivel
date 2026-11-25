@@ -1,5 +1,6 @@
 import { AuthGate } from './components/layout/AuthGate'
-import { MinhaIAPage } from './pages/MinhaIAPage'
+import { ContaPage } from './pages/ContaPage'
+import { BancoPage } from './pages/BancoPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { DraftProvider } from './state/DraftContext'
@@ -13,7 +14,9 @@ export default function App() {
     <AuthGate><DraftProvider>
       <Routes>
         <Route element={<AppShell />}>
-          <Route path="/minha-ia" element={<MinhaIAPage />} />
+          <Route path="/minha-ia" element={<Navigate to="/conta" replace />} />
+          <Route path="/conta" element={<ContaPage />} />
+          <Route path="/banco" element={<BancoPage />} />
           <Route path="/" element={<MontarAtividadePage />} />
           <Route path="/atividades" element={<MinhasAtividadesPage />} />
           <Route path="/geracao/:id" element={<GeracaoPage />} />

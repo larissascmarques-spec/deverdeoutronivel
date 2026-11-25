@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test:generator": "node tests/generator.test.mjs",
-    "check:edge": "tsc -p tests/edge-tsconfig.json"
+    "test:generator": "node tests/bank.test.mjs",
+    "check:edge": "tsc -p tests/edge-tsconfig.json",
+    "test:bank": "node tests/bank.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",

@@ -28,7 +28,7 @@ export const generationAdapter:GenerationService={
   return job
  },
  async retry(id){
-  await generationCall({action:'retry',id,confirmCharges:true})
+  await generationCall({action:'retry',id})
   const job=await readActivity(id)
   if(!job)throw new IntegrationError('Pedido não encontrado.','request_failed')
   return job

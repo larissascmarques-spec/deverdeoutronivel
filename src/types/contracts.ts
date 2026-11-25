@@ -25,6 +25,7 @@ export interface SubjectOption {
 }
 
 export interface TopicSuggestion {
+  availableByDifficulty?: Partial<Record<Difficulty,number>>;
   id: string;
   year: SchoolYear;
   subjectId: SubjectId;
@@ -115,14 +116,14 @@ export const STATUS_LABELS: Record<GenerationStatus, string> = {
   awaiting: "Aguardando",
   processing: "Em preparação",
   completed: "Pronta",
-  failed: "Não foi possível gerar",
+  failed: "Não foi possível montar",
   needs_review: "Precisa de conferência",
 };
 
 export const STEP_LABELS: Record<GenerationStep, string> = {
-  preparing_content: "Preparando o conteúdo.",
-  checking_answers: "Conferindo as respostas.",
-  creating_illustrated_pages: "Criando as páginas ilustradas.",
+  preparing_content: "Selecionando exercícios do banco.",
+  checking_answers: "Carregando os textos revisados.",
+  creating_illustrated_pages: "Montando imagens e enunciados.",
   organizing_files: "Organizando os arquivos.",
 };
 
